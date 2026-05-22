@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Login | Subscription Vampire Slayer{% endblock %}
+
+{% block content %}
+<section class="login-scene">
+    <div class="login-blob blob-one"></div>
+    <div class="login-blob blob-two"></div>
+    <div class="login-blob blob-three"></div>
+
+    <form class="glass-card login-card reveal" method="POST" action="{{ url_for('login') }}" data-instant-form>
+        <div class="login-brand">
+            <span class="brand-mark">SVS</span>
+            <div>
+                <p class="eyebrow">Welcome back</p>
+                <h1>Subscription Vampire Slayer</h1>
+            </div>
+        </div>
+
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="admin" autocomplete="username" required>
+
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" placeholder="password123" autocomplete="current-password" required>
+
+        <button class="button primary full-width" type="submit">Sign In</button>
+
+        <p class="login-privacy">🔒 We do not store banking credentials.</p>
+        <p class="login-hint">Demo: admin / password123</p>
+    </form>
+</section>
+{% endblock %}

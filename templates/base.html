@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Subscription Vampire Slayer{% endblock %}</title>
+    <script>
+        (function () {
+            if (localStorage.getItem("svs-theme") === "light") {
+                document.documentElement.setAttribute("data-theme", "light");
+            }
+        })();
+    </script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="page-shell">
+        <nav class="navbar">
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-mark">SVS</span>
+                <span>Subscription Vampire Slayer</span>
+            </a>
+            <button class="nav-toggle" type="button" aria-label="Open navigation" data-nav-toggle>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="nav-links" data-nav-links>
+                <a href="{{ url_for('home') }}">Home</a>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <button class="theme-toggle" type="button" aria-label="Switch theme" data-theme-toggle>
+                    <span class="theme-icon moon" aria-hidden="true">☾</span>
+                    <span class="theme-icon sun" aria-hidden="true">☀</span>
+                </button>
+                {% if session.get("authenticated") %}
+                    <span class="nav-user">{{ session.get("user", "admin") }}</span>
+                    <a class="nav-pill" href="{{ url_for('logout') }}">Logout</a>
+                {% else %}
+                    <a class="nav-pill" href="{{ url_for('login') }}">Login</a>
+                {% endif %}
+            </div>
+        </nav>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <section class="flash-stack" aria-live="polite">
+                    {% for category, message in messages %}
+                        <div class="flash {{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </section>
+            {% endif %}
+        {% endwith %}
+
+        {% if error_message %}
+            <section class="flash-stack">
+                <div class="flash error">{{ error_message }}</div>
+            </section>
+        {% endif %}
+
+        <main>
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer">
+            <p>Subscription Vampire Slayer keeps recurring costs visible in ₹ INR.</p>
+            <p class="privacy-note">We do not store banking credentials.</p>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

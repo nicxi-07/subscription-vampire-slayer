@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | Subscription Vampire Slayer{% endblock %}
+
+{% block content %}
+<section class="dashboard-heading reveal">
+    <div>
+        <p class="eyebrow">Dashboard</p>
+        <h1>Subscription Command Centre</h1>
+    </div>
+    <p class="privacy-chip">We do not store banking credentials.</p>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card reveal">
+        <span>Total monthly spending</span>
+        <strong>₹{{ "%.2f"|format(monthly_total) }}</strong>
+    </article>
+    <article class="stat-card reveal delay-1">
+        <span>Total yearly spending</span>
+        <strong>₹{{ "%.2f"|format(yearly_total) }}</strong>
+    </article>
+    <article class="stat-card reveal delay-2">
+        <span>Active subscriptions</span>
+        <strong>{{ active_count }}</strong>
+    </article>
+    <article class="stat-card reveal delay-3">
+        <span>Upcoming renewals</span>
+        <strong>{{ upcoming|length }}</strong>
+    </article>
+</section>
+
+<section class="dashboard-grid">
+    <article class="glass-card form-card reveal">
+        <h2>Add Subscription</h2>
+        <form method="POST" action="{{ url_for('add_subscription') }}" class="subscription-form">
+            <input name="name" type="text" placeholder="Name" required>
+            <input name="amount" type="number" min="0" step="0.01" placeholder="Amount in ₹" required>
+            <select name="cycle" required>
+                <option value="">Billing cycle</option>
+                <option value="weekly">Weekly</option>
+                <option value="monthly">Monthly</option>
+                <option value="quarterly">Quarterly</option>
+                <option value="yearly">Yearly</option>
+            </select>
+            <input name="category" type="text" placeholder="Category">
+            <input name="next_renewal_date" type="date" required>
+            <button class="button primary full-width" type="submit">Add Subscription</button>
+        </form>
+    </article>
+
+    <article class="glass-card upload-card reveal delay-1">
+        <h2>CSV Upload</h2>
+        <p>Upload columns: name, amount, cycle, category, next_renewal_date.</p>
+        <form method="POST" action="{{ url_for('upload_csv') }}" enctype="multipart/form-data">
+            <input name="csv_file" type="file" accept=".csv" required>
+            <div class="upload-actions">
+                <button class="button secondary" type="submit">Import CSV</button>
+                <button
+                    class="button clear-data-button"
+                    type="button"
+                    data-clear-open
+                    data-subscription-count="{{ active_count }}"
+                >
+                    Clear All Data
+                </button>
+            </div>
+        </form>
+    </article>
+</section>
+
+<div class="modal-backdrop" data-clear-modal aria-hidden="true">
+    <section class="glass-card clear-modal" role="dialog" aria-modal="true" aria-labelledby="clearDataTitle">
+        <h2 id="clearDataTitle">Clear All Data</h2>
+        {% if active_count > 0 %}
+            <p>Are you sure? This will permanently delete all {{ active_count }} subscriptions and cannot be undone.</p>
+            <div class="modal-actions">
+                <form method="POST" action="{{ url_for('clear_data') }}" data-clear-form>
+                    <button class="button danger hold-confirm-button" type="button" data-hold-confirm>
+                        <span class="hold-fill" aria-hidden="true"></span>
+                        <span class="hold-label">Yes, Delete Everything</span>
+                    </button>
+                </form>
+                <button class="button secondary" type="button" data-clear-close>Cancel</button>
+            </div>
+        {% else %}
+            <p>No data to delete.</p>
+            <div class="modal-actions">
+                <button class="button secondary" type="button" data-clear-close>Close</button>
+            </div>
+        {% endif %}
+    </section>
+</div>
+
+<section class="analytics-grid">
+    <article class="glass-card chart-card reveal">
+        <div class="section-title">
+            <h2>Category Analytics</h2>
+            <span>Monthly ₹ split</span>
+        </div>
+        <div class="analytics-chart-layout">
+            <canvas id="categoryChart" class="analytics-canvas" data-labels='{{ category_labels|tojson }}' data-values='{{ category_values|tojson }}'></canvas>
+            <div id="categoryLegend" class="analytics-legend" aria-label="Category spending breakdown"></div>
+        </div>
+    </article>
+
+    <article class="glass-card summary-card reveal delay-1">
+        <div class="section-title">
+            <h2>Spending Summary</h2>
+            <span>Category-wise</span>
+        </div>
+        {% if category_labels %}
+            <div class="category-list">
+                {% for label in category_labels %}
+                    <div class="category-row">
+                        <span>{{ label }}</span>
+                        <strong>₹{{ "%.2f"|format(category_values[loop.index0]) }}</strong>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="empty-state">No subscriptions yet. Add one or upload a CSV to see analytics.</p>
+        {% endif %}
+    </article>
+</section>
+
+<section class="glass-card savings-card reveal">
+    <div class="section-title">
+        <div>
+            <h2>💰 Savings Simulator</h2>
+            <span>See what you'd save if you cancelled these</span>
+        </div>
+    </div>
+
+    {% if subscriptions %}
+        <div class="savings-list" data-savings-list>
+            {% for subscription in subscriptions %}
+                <label class="savings-row">
+                    <span class="savings-info">
+                        <strong>{{ subscription.name }}</strong>
+                        <span>₹{{ "%.2f"|format(subscription.amount) }} · {{ subscription.cycle }}</span>
+                    </span>
+                    <input
+                        class="savings-toggle-input"
+                        type="checkbox"
+                        data-savings-toggle
+                        data-name="{{ subscription.name }}"
+                        data-amount="{{ subscription.amount }}"
+                        data-cycle="{{ subscription.cycle|lower }}"
+                        checked
+                    >
+                    <span class="savings-switch" aria-hidden="true"></span>
+                </label>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">Add subscriptions to simulate cancellation savings.</p>
+    {% endif %}
+
+    <div class="savings-summary" data-savings-summary>
+        <div>
+            <span>You could save</span>
+            <strong>₹<span data-savings-month>0.00</span>/month</strong>
+        </div>
+        <div>
+            <span>You could save</span>
+            <strong>₹<span data-savings-year>0.00</span>/year</strong>
+        </div>
+        <p><span data-savings-count>0</span> subscriptions selected for cancellation</p>
+    </div>
+</section>
+
+<section class="glass-card table-card reveal">
+    <div class="section-title">
+        <h2>Subscriptions</h2>
+        <span>Renewals within 7 days are highlighted</span>
+    </div>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Amount</th>
+                    <th>Billing cycle</th>
+                    <th>Category</th>
+                    <th>Renewal date</th>
+                    <th>Manage</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% if subscriptions %}
+                    {% for subscription in subscriptions %}
+                        <tr class="{% if subscription.is_upcoming %}renewal-alert{% endif %}">
+                            <td>{{ subscription.name }}</td>
+                            <td>₹{{ "%.2f"|format(subscription.amount) }}</td>
+                            <td>{{ subscription.cycle }}</td>
+                            <td>{{ subscription.category }}</td>
+                            <td>
+                                {{ subscription.next_renewal_date }}
+                                {% if subscription.is_upcoming %}
+                                    <span class="alert-pill">Soon</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <button class="manage-button" type="button" data-edit-toggle="{{ subscription.id }}">Manage</button>
+                            </td>
+                        </tr>
+                        <tr class="edit-row" data-edit-row="{{ subscription.id }}">
+                            <td colspan="6">
+                                <form class="edit-form" method="POST" action="{{ url_for('update_subscription', subscription_id=subscription.id) }}">
+                                    <input name="name" type="text" value="{{ subscription.name }}" required>
+                                    <input name="amount" type="number" min="0" step="0.01" value="{{ "%.2f"|format(subscription.amount) }}" required>
+                                    <select name="cycle" required>
+                                        {% for cycle in ["Weekly", "Monthly", "Quarterly", "Yearly"] %}
+                                            <option value="{{ cycle|lower }}" {% if subscription.cycle == cycle %}selected{% endif %}>{{ cycle }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <input name="category" type="text" value="{{ subscription.category }}">
+                                    <input name="next_renewal_date" type="date" value="{{ subscription.next_renewal_date }}" required>
+                                    <button class="button primary compact" type="submit">Save</button>
+                                </form>
+                                <form method="POST" action="{{ url_for('delete_subscription', subscription_id=subscription.id) }}">
+                                    <button class="button danger compact" type="submit">Delete</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% else %}
+                    <tr>
+                        <td colspan="6" class="empty-table">No subscriptions yet.</td>
+                    </tr>
+                {% endif %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="glass-card upcoming-card reveal">
+    <div class="section-title">
+        <h2>Upcoming Renewals</h2>
+        <span>Next scheduled charges</span>
+    </div>
+    {% if upcoming %}
+        <div class="upcoming-list">
+            {% for item in upcoming %}
+                <div class="upcoming-item {% if item.is_upcoming %}hot{% endif %}">
+                    <span>{{ item.name }}</span>
+                    <strong>₹{{ "%.2f"|format(item.amount) }}</strong>
+                    <small>{{ item.next_renewal_date }}</small>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">No upcoming renewals to show.</p>
+    {% endif %}
+</section>
+{% endblock %}

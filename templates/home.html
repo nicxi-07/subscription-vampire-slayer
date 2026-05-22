@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Subscription Vampire Slayer{% endblock %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content reveal">
+        <p class="eyebrow">Recurring spend control</p>
+        <h1>Subscription Vampire Slayer</h1>
+        <p class="hero-copy">
+            Track renewals, reveal silent monthly drains, and keep every subscription bill in Indian Rupees.
+        </p>
+        <div class="hero-actions">
+            <a class="button primary" href="{{ url_for('dashboard') }}">Open Dashboard</a>
+            <a class="button secondary" href="{{ url_for('login') }}">Login</a>
+        </div>
+    </div>
+    <div class="hero-panel glass-card reveal delay-1">
+        <div class="orbital-card">
+            <span class="mini-label">Monthly Watch</span>
+            <strong>₹0.00</strong>
+            <span>No preloaded subscriptions</span>
+        </div>
+        <div class="hero-grid">
+            <div>
+                <span>Alerts</span>
+                <strong>7 day</strong>
+            </div>
+            <div>
+                <span>Currency</span>
+                <strong>₹ INR</strong>
+            </div>
+            <div>
+                <span>Analytics</span>
+                <strong>Category</strong>
+            </div>
+            <div>
+                <span>Privacy</span>
+                <strong>No bank credentials</strong>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="feature-band">
+    <article class="feature-card reveal">
+        <span class="feature-icon">₹</span>
+        <h2>Know Your Burn Rate</h2>
+        <p>Monthly and yearly totals update from your own entries or uploaded CSV files.</p>
+    </article>
+    <article class="feature-card reveal delay-1">
+        <span class="feature-icon">7</span>
+        <h2>Catch Renewals Early</h2>
+        <p>Subscriptions renewing within the next 7 days are highlighted on the dashboard.</p>
+    </article>
+    <article class="feature-card reveal delay-2">
+        <span class="feature-icon">%</span>
+        <h2>See Category Spend</h2>
+        <p>A pie chart and category summaries make hidden spending patterns easier to spot.</p>
+    </article>
+</section>
+{% endblock %}

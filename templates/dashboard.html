@@ -11,6 +11,29 @@
     <p class="privacy-chip">We do not store banking credentials.</p>
 </section>
 
+<section class="glass-card upcoming-card top-renewals-card reveal">
+    <div class="section-title">
+        <h2>Upcoming Renewals</h2>
+        <span>Nearest renewal deadlines first</span>
+    </div>
+    {% if upcoming %}
+        <div class="upcoming-list renewal-overview-list">
+            {% for item in upcoming %}
+                <div class="upcoming-item renewal-card {{ item.renewal_status_class }} {% if item.is_urgent %}hot{% endif %}">
+                    <div>
+                        <span>{{ item.name }}</span>
+                        <small>{{ item.renewal_date_display }}</small>
+                    </div>
+                    <strong>₹{{ "%.2f"|format(item.amount) }}</strong>
+                    <span class="renewal-badge {{ item.renewal_status_class }}">{{ item.renewal_status }}</span>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p class="empty-state">No renewals within the next 7 days.</p>
+    {% endif %}
+</section>
+
 <section class="stats-grid">
     <article class="stat-card reveal">
         <span>Total monthly spending</span>
@@ -125,20 +148,38 @@
 </section>
 
 <section class="glass-card savings-card reveal">
-    <div class="section-title">
+    <div class="savings-header">
         <div>
-            <h2>💰 Savings Simulator</h2>
+            <p class="eyebrow">What-if budget</p>
+            <h2>Savings Simulator</h2>
             <span>See what you'd save if you cancelled these</span>
         </div>
+    </div>
+
+    <div class="savings-summary" data-savings-summary>
+        <div class="savings-total-main">
+            <span>Total estimated savings</span>
+            <strong>₹<span data-savings-month>0.00</span>/month</strong>
+        </div>
+        <div class="savings-total-side">
+            <span>Yearly impact</span>
+            <strong>₹<span data-savings-year>0.00</span>/year</strong>
+        </div>
+        <p><span data-savings-count>0</span> subscriptions selected for cancellation</p>
     </div>
 
     {% if subscriptions %}
         <div class="savings-list" data-savings-list>
             {% for subscription in subscriptions %}
                 <label class="savings-row">
+                    <span class="savings-logo" aria-hidden="true">{{ subscription.name[:1]|upper }}</span>
                     <span class="savings-info">
                         <strong>{{ subscription.name }}</strong>
                         <span>₹{{ "%.2f"|format(subscription.amount) }} · {{ subscription.cycle }}</span>
+                    </span>
+                    <span class="savings-potential">
+                        <span>Potential Savings</span>
+                        <strong data-card-saving>₹0.00/mo</strong>
                     </span>
                     <input
                         class="savings-toggle-input"
@@ -156,18 +197,6 @@
     {% else %}
         <p class="empty-state">Add subscriptions to simulate cancellation savings.</p>
     {% endif %}
-
-    <div class="savings-summary" data-savings-summary>
-        <div>
-            <span>You could save</span>
-            <strong>₹<span data-savings-month>0.00</span>/month</strong>
-        </div>
-        <div>
-            <span>You could save</span>
-            <strong>₹<span data-savings-year>0.00</span>/year</strong>
-        </div>
-        <p><span data-savings-count>0</span> subscriptions selected for cancellation</p>
-    </div>
 </section>
 
 <section class="glass-card table-card reveal">
@@ -190,16 +219,14 @@
             <tbody>
                 {% if subscriptions %}
                     {% for subscription in subscriptions %}
-                        <tr class="{% if subscription.is_upcoming %}renewal-alert{% endif %}">
+                        <tr class="renewal-row {{ subscription.renewal_status_class }} {% if subscription.is_urgent %}urgent-row{% endif %}">
                             <td>{{ subscription.name }}</td>
                             <td>₹{{ "%.2f"|format(subscription.amount) }}</td>
                             <td>{{ subscription.cycle }}</td>
                             <td>{{ subscription.category }}</td>
                             <td>
-                                {{ subscription.next_renewal_date }}
-                                {% if subscription.is_upcoming %}
-                                    <span class="alert-pill">Soon</span>
-                                {% endif %}
+                                {{ subscription.renewal_date_display }}
+                                <span class="renewal-badge {{ subscription.renewal_status_class }}">{{ subscription.renewal_status }}</span>
                             </td>
                             <td>
                                 <button class="manage-button" type="button" data-edit-toggle="{{ subscription.id }}">Manage</button>
@@ -235,23 +262,4 @@
     </div>
 </section>
 
-<section class="glass-card upcoming-card reveal">
-    <div class="section-title">
-        <h2>Upcoming Renewals</h2>
-        <span>Next scheduled charges</span>
-    </div>
-    {% if upcoming %}
-        <div class="upcoming-list">
-            {% for item in upcoming %}
-                <div class="upcoming-item {% if item.is_upcoming %}hot{% endif %}">
-                    <span>{{ item.name }}</span>
-                    <strong>₹{{ "%.2f"|format(item.amount) }}</strong>
-                    <small>{{ item.next_renewal_date }}</small>
-                </div>
-            {% endfor %}
-        </div>
-    {% else %}
-        <p class="empty-state">No upcoming renewals to show.</p>
-    {% endif %}
-</section>
 {% endblock %}

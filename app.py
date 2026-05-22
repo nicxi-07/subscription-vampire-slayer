@@ -73,6 +73,22 @@ def cycle_to_monthly(amount, cycle):
     return amount
 
 
+def format_indian_date(value):
+    if pd.isna(value):
+        return ""
+    return value.strftime("%d-%m-%Y")
+
+
+def get_renewal_status(days_until):
+    if days_until is None:
+        return "Normal"
+    if days_until <= 3:
+        return "Urgent"
+    if days_until <= 7:
+        return "Upcoming"
+    return "Normal"
+
+
 def build_dashboard_data():
     df = read_subscriptions()
     today = date.today()
@@ -96,6 +112,7 @@ def build_dashboard_data():
         if pd.notna(renewal_date):
             days_until = (renewal_date - today).days
             is_upcoming = today <= renewal_date <= alert_until
+        renewal_status = get_renewal_status(days_until)
 
         subscriptions.append(
             {
@@ -107,15 +124,19 @@ def build_dashboard_data():
                 "next_renewal_date": renewal_date.strftime("%Y-%m-%d")
                 if pd.notna(renewal_date)
                 else "",
+                "renewal_date_display": format_indian_date(renewal_date),
                 "days_until": days_until,
                 "is_upcoming": is_upcoming,
+                "renewal_status": renewal_status,
+                "renewal_status_class": renewal_status.lower(),
+                "is_urgent": renewal_status == "Urgent",
             }
         )
 
     upcoming = sorted(
-        [item for item in subscriptions if item["days_until"] is not None and item["days_until"] >= 0],
+        [item for item in subscriptions if item["renewal_status"] in {"Urgent", "Upcoming"}],
         key=lambda item: item["days_until"],
-    )[:5]
+    )
 
     return {
         "subscriptions": subscriptions,

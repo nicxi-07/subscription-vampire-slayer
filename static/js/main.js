@@ -303,9 +303,25 @@ function setupSavingsSimulator() {
         countTarget.textContent = String(selected.length);
         summary.classList.toggle("has-savings", totals.year > 0);
         summary.classList.toggle("no-savings", totals.year === 0);
+
+        toggles.forEach((toggle) => {
+            const row = toggle.closest(".savings-row");
+            if (!row) {
+                return;
+            }
+            row.classList.toggle("is-cancelled", !toggle.checked);
+        });
     };
 
     toggles.forEach((toggle) => {
+        const row = toggle.closest(".savings-row");
+        const savingTarget = row ? row.querySelector("[data-card-saving]") : null;
+        const amount = Number(toggle.dataset.amount || 0);
+        const cycle = String(toggle.dataset.cycle || "monthly").toLowerCase();
+        const monthly = getYearlySaving(amount, cycle) / 12;
+        if (savingTarget) {
+            savingTarget.textContent = `₹${monthly.toFixed(2)}/mo`;
+        }
         toggle.addEventListener("change", update);
     });
 
